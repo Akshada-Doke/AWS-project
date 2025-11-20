@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Portfolio – Single File</title>
+  <meta name="description" content="A sleek, scrollable 1-page portfolio with 5 sections: Home, Projects, Skills/Education, Certificates, and Contact." />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #0f172a;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --brand: #60a5fa;
+      --brand-2: #34d399;
+      --border: #1f2937;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: radial-gradient(1200px 600px at 80% -10%, rgba(52,211,153,.15), transparent),
+                  radial-gradient(1000px 500px at 10% 10%, rgba(96,165,250,.15), transparent),
+                  var(--bg);
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+      background: rgba(11,18,32,.6);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px 20px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; letter-spacing: .3px;
+    }
+    .brand .logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      box-shadow: var(--shadow);
+    }
+    nav ul { list-style: none; display: flex; gap: 14px; margin: 0; padding: 0; }
+    nav a { text-decoration: none; color: var(--muted); padding: 8px 12px; border-radius: 999px; border: 1px solid transparent; }
+    nav a:hover { color: var(--text); border-color: var(--border); }
+    nav a.active { color: #111827; background: linear-gradient(135deg, var(--brand), var(--brand-2)); }
+
+    /* Layout */
+    main {
+      scroll-snap-type: y mandatory;
+      overflow-y: auto;
+      height: calc(100svh - 62px);
+    }
+    section {
+      min-height: 100svh;
+      scroll-snap-align: start;
+      display: grid;
+      place-items: center;
+      padding: 60px 20px;
+    }
+    .container {
+      width: min(1100px, 100%);
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 26px;
+      align-items: center;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+    }
+    h1 { font-size: clamp(28px, 4vw + 8px, 56px); margin: 0 0 10px; }
+    .lead { color: var(--muted); font-size: 18px; line-height: 1.6; }
+    .cta { margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      appearance: none; border: 1px solid var(--border); color: var(--text);
+      padding: 10px 16px; border-radius: 999px; cursor: pointer; background: transparent;
+    }
+    .btn.primary { border-color: transparent; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #111827; font-weight: 700; }
+
+    .avatar-card {
+      position: relative; overflow: hidden; display: grid; place-items: center;
+    }
+    .avatar-ring {
+      position: absolute; inset: -30%; border-radius: 50%;
+      background: conic-gradient(from 0deg, var(--brand), var(--brand-2), var(--brand));
+      filter: blur(40px); opacity: .25; animation: spin 12s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(1turn); } }
+    .avatar {
+      width: min(360px, 80%); aspect-ratio: 1/1; border-radius: 24px;
+      border: 1px solid var(--border); background: #0a0f1d; display: grid; place-items: center;
+    }
+    .avatar svg { width: 60%; height: 60%; opacity: .9; }
+
+    /* Projects */
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+    .col-4 { grid-column: span 4; }
+    .col-6 { grid-column: span 6; }
+    .col-12 { grid-column: span 12; }
+    .project {
+      position: relative; overflow: hidden;
+    }
+    .project h3 { margin: 0 0 6px; }
+    .project p { margin: 0; color: var(--muted); }
+    .tag { display: inline-block; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 12px; color: var(--muted); }
+
+    /* Skills & Education */
+    .skills {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .timeline { border-left: 2px dashed var(--border); padding-left: 16px; }
+    .timeline .item { margin: 16px 0; }
+    .timeline .item h4 { margin: 0 0 4px; }
+    .muted { color: var(--muted); }
+
+    /* Certificates */
+    .certs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .cert { display: grid; gap: 10px; }
+    .cert .issuer { font-size: 14px; color: var(--muted); }
+
+    /* Contact */
+    form { display: grid; gap: 12px; }
+    input, textarea {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(255,255,255,.02); color: var(--text);
+    }
+    textarea { min-height: 140px; resize: vertical; }
+
+    .footer { text-align: center; color: var(--muted); font-size: 14px; margin-top: 18px; }
+
+    /* Utilities */
+    .section-title { font-size: clamp(22px, 2.5vw + 8px, 40px); margin: 0 0 12px; }
+    .section-lead { margin: 0 0 22px; color: var(--muted); }
+    .divider { height: 1px; background: var(--border); margin: 14px 0 20px; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .skills { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .certs { grid-template-columns: 1fr; }
+      .col-4, .col-6, .col-12 { grid-column: auto; }
+      main { height: auto; }
+    }
+
+    /* Floating actions */
+    .to-top {
+      position: fixed; right: 18px; bottom: 18px; z-index: 60;
+      padding: 10px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(15,23,42,.7); color: var(--text); cursor: pointer; display: none;
+    }
+    .to-top.show { display: inline-flex; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <span>My Portfolio</span>
+      </div>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="#home" class="nav-link active">Home</a></li>
+          <li><a href="#projects" class="nav-link">Projects</a></li>
+          <li><a href="#skills" class="nav-link">Skills & Education</a></li>
+          <li><a href="#certificates" class="nav-link">Certificates</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <!-- Home -->
+    <section id="home" aria-label="Home">
+      <div class="container hero">
+        <div class="card">
+          <h1>Hey, I'm <span style="background:linear-gradient(135deg,var(--brand),var(--brand-2));-webkit-background-clip:text;background-clip:text;color:transparent">Your Name</span> 👋</h1>
+          <p class="lead">Cloud & DevOps enthusiast building reliable systems on AWS. I enjoy automating deployments, hardening Linux, and crafting clean front‑ends like this one‑file portfolio you can host on S3/CloudFront.</p>
+          <div class="cta">
+            <a class="btn primary" href="#projects">See Projects</a>
+            <a class="btn" href="#contact">Hire Me</a>
+            <a class="btn" href="mailto:you@example.com">Email</a>
+          </div>
+          <div class="divider"></div>
+          <p class="muted">Tip: Replace placeholder text, update email/socials, and upload this <strong>index.html</strong> to an S3 static website bucket.</p>
+        </div>
+        <div class="card avatar-card" aria-hidden="true">
+          <div class="avatar-ring"></div>
+          <div class="avatar">
+            <!-- Simple SVG avatar placeholder -->
+            <svg viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="64" cy="64" r="60" stroke="url(#g)" stroke-width="2" />
+              <defs>
+                <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                  <stop stop-color="#60a5fa"/>
+                  <stop offset="1" stop-color="#34d399"/>
+                </linearGradient>
+              </defs>
+              <circle cx="64" cy="52" r="20" fill="#111827" stroke="#1f2937" />
+              <rect x="28" y="78" width="72" height="32" rx="16" fill="#111827" stroke="#1f2937" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="projects" aria-label="Projects">
+      <div class="container">
+        <h2 class="section-title">Projects</h2>
+        <p class="section-lead">A few things I've built and deployed on AWS.</p>
+        <div class="grid">
+          <article class="card project col-6">
+            <h3>Libaray management system</h3>
+            <p>HTML,CSS,PHP,BOOTSTRAP app with secure login,and admin panel.</p>
+            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap">
+              <span class="tag">HTML</span>
+              <span class="tag">CSS</span>
+              <span class="tag">PHP</span>
+              <span class="tag">BOOTSTRAP</span>
+            </div>
+          </article>
+          <article class="card project col-6">
+            <h3>Secure file upload and auto-tagging using AWS services</h3>
+            <p>Developed a secure serverless file upload system using S3 for storage and Lambda for auto-tagging. Integrated SNS for alerts, IAM for access control, and CloudWatch for monitoring.</p>
+            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap">
+              <span class="tag">Bash</span>
+              <span class="tag">S3</span>
+              <span class="tag">CloudWatch</span>
+              <span class="tag">SNS</span>
+            </div>
+          </article>
+          <article class="card project col-4">
+            <h3>Serverless Contact Form</h3>
+            <p>Amplify + Lambda + SES to deliver emails from this site's contact form with spam protection.</p>
+            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap">
+              <span class="tag">Lambda</span>
+              <span class="tag">SES</span>
+              <span class="tag">API Gateway</span>
+            </div>
+          </article>
+          <article class="card project col-4">
+            <h3>Weather on AWS</h3>
+            <p>Ingests public forecasts to S3, transforms with Glue, and visualizes via QuickSight.</p>
+            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap">
+              <span class="tag">Glue</span>
+              <span class="tag">Athena</span>
+              <span class="tag">QuickSight</span>
+            </div>
+          </article>
+          <article class="card project col-4">
+            <h3>DevOps Sandbox</h3>
+            <p>IaC playground with Terraform modules for VPC, RDS, and autoscaled EC2 behind ALB.</p>
+            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap">
+              <span class="tag">Terraform</span>
+              <span class="tag">VPC</span>
+              <span class="tag">ALB</span>
+              <span class="tag">RDS</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills & Education -->
+    <section id="skills" aria-label="Skills and Education">
+      <div class="container">
+        <h2 class="section-title">Skills & Education</h2>
+        <p class="section-lead">Technologies I use and where I learned them.</p>
+        <div class="skills">
+          <div class="card">
+            <h3>Skills</h3>
+            <div class="chips" style="margin-top:10px">
+              <span class="tag">Linux</span>
+              <span class="tag">Git</span>
+              <span class="tag">Docker</span>
+              <span class="tag">Kubernetes</span>
+              <span class="tag">AWS (EC2, S3, IAM)</span>
+              <span class="tag">Bash</span>
+              <span class="tag">Python</span>
+              <span class="tag">Java</span>
+              <span class="tag">MySQL</span>
+              <span class="tag">HTML,CSS,BOOTSTRAP</span>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Education</h3>
+            <div class="timeline">
+              <div class="item">
+                <h4>(Bachelor of informatoin technology)</h4>
+                <div class="muted">SPPU • 2022 – 2025</div>
+              </div>
+              <div class="item"> 
+                <h4>HIGHER EQUACTION</h4>
+                <div class="muted">Operating Systems, DBMS, Networking, Cloud Fundamentals</div>
+              </div>
+              <div class="item">
+                <h4>SECONDARY EQUACTION</h4>
+                <div class="muted">GPA 8.5/10 • Hackathon finalist • Open-source contributor</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Certificates -->
+    <section id="certificates" aria-label="Certificates">
+      <div class="container">
+        <h2 class="section-title">Certificates</h2>
+        <p class="section-lead">Add your credentials here.</p>
+        <div class="certs">
+          <div class="card cert">
+            <h3>AWS Certified Cloud Practitioner</h3>
+            <span class="issuer">Amazon Web Services • 2025</span>
+            <a class="btn" href="#" aria-label="View credential">View Credential</a>
+          </div>
+          <div class="card cert">
+            <h3>Linux Administration</h3>
+            <span class="issuer">Linux Foundation • 2024</span>
+            <a class="btn" href="#">View Credential</a>
+          </div>
+          <div class="card cert">
+            <h3>DevOps Essentials</h3>
+            <span class="issuer">Coursera • 2023</span>
+            <a class="btn" href="#">View Credential</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" aria-label="Contact">
+      <div class="container">
+        <h2 class="section-title">Contact</h2>
+        <p class="section-lead">Let's build something! Fill this form or email <a href="mailto:you@example.com">you@example.com</a>.</p>
+        <div class="grid">
+          <div class="col-6 card">
+            <form id="contactForm">
+              <label>
+                <span class="muted">Your Name</span>
+                <input name="name" placeholder="Jane Doe" required />
+              </label>
+              <label>
+                <span class="muted">Email</span>
+                <input type="email" name="email" placeholder="jane@example.com" required />
+              </label>
+              <label>
+                <span class="muted">Message</span>
+                <textarea name="message" placeholder="Tell me about your project..." required></textarea>
+              </label>
+              <button class="btn primary" type="submit">Send Message</button>
+              <p id="formStatus" class="muted" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+          <div class="col-6 card">
+            <h3>Details</h3>
+            <p class="muted">Pune, India • Open to remote</p>
+            <div class="divider"></div>
+            <p><strong>Phone:</strong> +91-98XXXXXX00</p>
+            <p><strong>Email:</strong> you@example.com</p>
+            <p><strong>Social:</strong> <a href="#">LinkedIn</a> · <a href="#">GitHub</a> · <a href="#">Twitter</a></p>
+          </div>
+        </div>
+        <div class="footer">© <span id="year"></span> Your Name. All rights reserved.</div>
+      </div>
+    </section>
+  </main>
+
+  <button class="to-top" id="toTop" aria-label="Back to top">↑ Top</button>
+
+  <script>
+    // IntersectionObserver to highlight nav link on scroll
+    const sections = [...document.querySelectorAll('main section')];
+    const navLinks = [...document.querySelectorAll('.nav-link')];
+    const map = new Map(sections.map(s => [s.id, document.querySelector(`a[href="#${s.id}"]`)]));
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(a => a.classList.remove('active'));
+          const link = map.get(entry.target.id);
+          link?.classList.add('active');
+          history.replaceState(null, '', `#${entry.target.id}`);
+        }
+      });
+    }, { root: document.querySelector('main'), threshold: 0.6 });
+
+    sections.forEach(s => io.observe(s));
+
+    // Back to top button
+    const toTop = document.getElementById('toTop');
+    document.getElementById('content').addEventListener('scroll', (e) => {
+      const y = e.target.scrollTop;
+      toTop.classList.toggle('show', y > 200);
+    });
+    toTop.addEventListener('click', () => document.getElementById('content').scrollTo({ top: 0, behavior: 'smooth' }));
+
+    // Simple contact form (frontend only)
+    const form = document.getElementById('contactForm');
+    const status = document.getElementById('formStatus');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      status.textContent = 'Sending...';
+      // DEMO: Replace this with your API Gateway/Lambda/SES endpoint
+      setTimeout(() => {
+        status.textContent = 'Thanks! Your message has been sent (demo).';
+        form.reset();
+      }, 800);
+    });
+
+    // Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
